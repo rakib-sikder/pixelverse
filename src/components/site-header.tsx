@@ -1,18 +1,49 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import { REPO_URL } from "@/lib/site";
+import { Menu, ShieldCheck } from "lucide-react";
+import { PDF_SITE_URL, REPO_URL, SITE_NAME } from "@/lib/site";
+
+const NAV = [
+  { href: "/remove-background", label: "Remove background" },
+  { href: "/compress-image", label: "Compress" },
+  { href: "/resize-image", label: "Resize" },
+  { href: "/image-converter", label: "Convert" },
+  { href: "/tools", label: "All tools" },
+];
 
 export function SiteHeader() {
   return (
     <header className="border-b border-border">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <Link href="/" className="flex items-center gap-2.5" aria-label={`${SITE_NAME} home`}>
           <Logo />
-          <span className="text-lg font-semibold tracking-tight">PixelVerse</span>
+          <span className="text-lg font-semibold tracking-tight">{SITE_NAME}</span>
         </Link>
 
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-5 text-sm">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href={PDF_SITE_URL}
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                PDF tools
+              </a>
+            </li>
+          </ul>
+        </nav>
+
         <div className="flex items-center gap-4">
-          <p className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+          <p className="hidden items-center gap-1.5 text-xs text-muted-foreground lg:flex">
             <ShieldCheck className="size-3.5" aria-hidden />
             Your images stay on your device
           </p>
@@ -20,11 +51,34 @@ export function SiteHeader() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="hidden text-muted-foreground transition-colors hover:text-foreground sm:block"
             aria-label="Source on GitHub"
           >
             <GithubMark />
           </a>
+          {/* Phones: a native disclosure, so the menu works before hydration. */}
+          <details className="relative md:hidden">
+            <summary
+              className="flex cursor-pointer list-none items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-sm marker:hidden"
+              aria-label="Menu"
+            >
+              <Menu className="size-4" aria-hidden /> Menu
+            </summary>
+            <ul className="absolute right-0 z-50 mt-2 w-56 space-y-1 rounded-lg border border-border bg-background p-2 shadow-lg">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block rounded px-3 py-2 text-sm hover:bg-muted">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href={PDF_SITE_URL} className="block rounded px-3 py-2 text-sm hover:bg-muted">
+                  PDF tools
+                </a>
+              </li>
+            </ul>
+          </details>
         </div>
       </div>
     </header>

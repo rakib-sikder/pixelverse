@@ -61,6 +61,13 @@ export interface Settings {
   namePattern: string;
 }
 
+/**
+ * What a landing page fixes in advance: the target, a size budget, a resize, a
+ * watermark… Anything left out falls back to the defaults, so moving from one
+ * tool page to another never carries the previous tool's edits along.
+ */
+export type SettingsPreset = Partial<Omit<Settings, "ops">> & { ops?: Partial<ImageOps> };
+
 function defaultSettings(): Settings {
   return {
     target: "webp",
@@ -83,6 +90,7 @@ interface ConverterState {
   clearAll: () => void;
 
   setTarget: (target: FormatId) => void;
+  applyPreset: (preset: SettingsPreset) => void;
   patchSettings: (patch: Partial<Settings>) => void;
   patchOps: (patch: Partial<ImageOps>) => void;
   resetOps: () => void;
@@ -202,6 +210,28 @@ export const useConverterStore = create<ConverterState>((set, get) => ({
       },
       // Results were produced for the previous format; keep the files, drop the
       // stale outputs so nothing downloadable is mislabelled.
+      items: state.items.map((item) => {
+        if (item.result) URL.revokeObjectURL(item.result.url);
+        return item.status === "error" && item.from === null
+          ? item
+          : { ...item, status: "queued", result: null, error: null, suggestion: null };
+      }),
+    }));
+  },
+
+  applyPreset: (preset) => {
+    const base = defaultSettings();
+    const target = preset.target ?? base.target;
+    const spec = FORMATS[target];
+    const { ops, ...rest } = preset;
+    set((state) => ({
+      settings: {
+        ...base,
+        target,
+        quality: spec.quality?.default ?? base.quality,
+        ...rest,
+        ops: { ...base.ops, filters: { ...NEUTRAL_FILTERS }, ...ops },
+      },
       items: state.items.map((item) => {
         if (item.result) URL.revokeObjectURL(item.result.url);
         return item.status === "error" && item.from === null

@@ -178,7 +178,7 @@ export const CONVERSIONS: Conversion[] = [
     toLabel: "PNG",
     title: "JPG to PNG converter — free, in your browser",
     description:
-      "Convert JPG images to lossless PNG in your browser. No upload, no account, no size limit.",
+      "Convert JPG images to lossless PNG in your browser — ideal before editing. Batch conversion with no upload, no account and no size limit.",
     heading: "Convert JPG to PNG",
     intro:
       "Worth doing when the image is about to be edited, or when something downstream only accepts PNG. PNG is lossless, so repeated editing and saving stops costing quality the way it does with JPG.",
@@ -364,6 +364,306 @@ export const CONVERSIONS: Conversion[] = [
         q: "Can I convert a multi-page TIFF?",
         a: "The first page is converted. JPG has no concept of multiple pages.",
       },
+    ],
+  },
+  {
+    slug: "jfif-to-jpg",
+    from: "jpeg",
+    to: "jpeg",
+    fromLabel: "JFIF",
+    toLabel: "JPG",
+    title: "JFIF to JPG Converter — Free, Online, No Upload",
+    description:
+      "Convert .jfif images to .jpg so Windows, forms and editors accept them. Batch conversion in your browser — free, private, no sign-up.",
+    heading: "Convert JFIF to JPG",
+    intro:
+      "Images saved from Chrome or WhatsApp on Windows often end up as .jfif, and plenty of upload forms reject the extension even though the picture inside is an ordinary JPEG. Converting rewrites it as a standard .jpg that everything accepts.",
+    notes: [
+      "JFIF is the JPEG File Interchange Format — technically the same compression as JPG. The problem is the extension, not the pixels.",
+      "The image is re-encoded at the quality you choose; 90 keeps it visually identical.",
+      "Batch-convert a whole downloads folder at once and download the JPGs as a ZIP.",
+    ],
+    faqs: [
+      {
+        q: "Why do my downloaded images save as JFIF?",
+        a: "A Windows registry setting maps image/jpeg to the .jfif extension, so some browsers save JPEGs with it. Converting here gives you a normal .jpg.",
+      },
+      {
+        q: "Is JFIF the same as JPG?",
+        a: "The compression is the same; JFIF is one of the container variants of JPEG. Converting just produces a file with the familiar .jpg extension and standard headers.",
+      },
+    ],
+  },
+  {
+    slug: "avif-to-png",
+    from: "avif",
+    to: "png",
+    fromLabel: "AVIF",
+    toLabel: "PNG",
+    title: "AVIF to PNG Converter — Keep Transparency, Free",
+    description:
+      "Convert AVIF images to PNG with transparency preserved. Works in your browser with no upload — open AVIF files in any editor.",
+    heading: "Convert AVIF to PNG",
+    intro:
+      "AVIF is excellent on the web and awkward everywhere else — many editors and older operating systems cannot open it. PNG is the lossless, universally readable format that also keeps an AVIF's transparent background.",
+    notes: [
+      "Transparent areas stay transparent; PNG has a full alpha channel.",
+      "Expect the PNG to be several times larger — AVIF is one of the most efficient formats there is, and PNG is lossless.",
+      "Choose JPG instead if you need a small file and have no transparency.",
+    ],
+    faqs: [
+      {
+        q: "Why is my PNG so much bigger than the AVIF?",
+        a: "AVIF compresses lossily and very efficiently; PNG stores every pixel exactly. The size is the price of compatibility and editability.",
+      },
+      {
+        q: "Can I convert animated AVIF?",
+        a: "The first frame is converted. PNG holds a single image.",
+      },
+    ],
+  },
+  {
+    slug: "png-to-avif",
+    from: "png",
+    to: "avif",
+    fromLabel: "PNG",
+    toLabel: "AVIF",
+    title: "PNG to AVIF Converter — Smallest Web Images, Free",
+    description:
+      "Convert PNG to AVIF for dramatically smaller web images with transparency. Lossy and lossless modes, runs in your browser, nothing uploaded.",
+    heading: "Convert PNG to AVIF",
+    intro:
+      "AVIF regularly beats both PNG and WebP on size, and it supports transparency, so it is the strongest option for heavy PNG graphics and screenshots on a modern website.",
+    notes: [
+      "Every current browser — Chrome, Edge, Firefox and Safari 16+ — displays AVIF.",
+      "AVIF encoding is slower than other formats; large batches take a little time, running on all your CPU cores.",
+      "Use the Lossless toggle for logos and UI where exact pixels matter.",
+    ],
+    faqs: [
+      {
+        q: "AVIF or WebP for my website?",
+        a: "AVIF is usually 20–30% smaller at the same quality; WebP encodes faster and has slightly broader legacy support. Many sites serve AVIF with a WebP fallback.",
+      },
+      {
+        q: "Does AVIF keep transparency?",
+        a: "Yes, AVIF has a full alpha channel.",
+      },
+    ],
+  },
+  {
+    slug: "jpg-to-avif",
+    from: "jpeg",
+    to: "avif",
+    fromLabel: "JPG",
+    toLabel: "AVIF",
+    title: "JPG to AVIF Converter — Cut Photo Size in Half, Free",
+    description:
+      "Convert JPG photos to AVIF and often halve their size at the same visual quality. Batch, in-browser, no upload, no account.",
+    heading: "Convert JPG to AVIF",
+    intro:
+      "For photographs on the web, AVIF typically matches JPG quality at around half the bytes — the single biggest page-speed win for image-heavy sites, blogs and online shops.",
+    notes: [
+      "Quality numbers are not comparable between formats: AVIF 50–60 looks roughly like JPG 80–85.",
+      "Encoding is CPU-intensive; ImgTo spreads a batch across all your cores.",
+      "Keep your original JPGs; converting lossy to lossy should start from the best copy you have.",
+    ],
+    faqs: [
+      {
+        q: "How much smaller is AVIF than JPG?",
+        a: "Commonly 40–60% smaller for photos at similar visual quality, though it varies with the image.",
+      },
+      {
+        q: "Will Google rank my pages better with AVIF?",
+        a: "Indirectly — smaller images improve Largest Contentful Paint, which is part of Core Web Vitals.",
+      },
+    ],
+  },
+  {
+    slug: "heic-to-webp",
+    from: "heic",
+    to: "webp",
+    fromLabel: "HEIC",
+    toLabel: "WebP",
+    title: "HEIC to WebP Converter — iPhone Photos for the Web",
+    description:
+      "Convert iPhone HEIC photos straight to WebP for websites and blogs. Small files, good quality, converted in your browser with no upload.",
+    heading: "Convert HEIC to WebP",
+    intro:
+      "If your iPhone photos are going on a website, WebP is a better destination than JPG: it keeps HEIC-like efficiency while working in every browser.",
+    notes: [
+      "WebP files will usually be similar in size to the HEIC and much smaller than a JPG of the same quality.",
+      "Resize at the same time — a 12 MP iPhone photo is far larger than any web layout needs.",
+      "Location and camera metadata are not copied into the output, which is good for privacy.",
+    ],
+    faqs: [
+      {
+        q: "Does it strip GPS location from my photos?",
+        a: "Yes. The conversion writes only the pixels, so EXIF data like GPS coordinates is not carried over.",
+      },
+      {
+        q: "Can I convert a whole iPhone album?",
+        a: "Yes, drop them all and download a ZIP.",
+      },
+    ],
+  },
+  {
+    slug: "gif-to-png",
+    from: "gif",
+    to: "png",
+    fromLabel: "GIF",
+    toLabel: "PNG",
+    title: "GIF to PNG Converter — Free, Keeps Transparency",
+    description:
+      "Convert GIF images to PNG with transparency, for editing or higher colour fidelity. Free, batch, in your browser.",
+    heading: "Convert GIF to PNG",
+    intro:
+      "GIF is limited to 256 colours and one-bit transparency. Converting to PNG gives you a lossless file that editors handle better and that can be improved further without GIF's palette limits.",
+    notes: [
+      "Animated GIFs convert as the first frame — PNG stores a single image.",
+      "Transparent pixels stay transparent.",
+      "The 256-colour palette of the GIF does not grow back, but further edits are no longer limited by it.",
+    ],
+    faqs: [
+      {
+        q: "Will my animated GIF stay animated?",
+        a: "No, the first frame is saved as a still PNG.",
+      },
+      {
+        q: "Is PNG better quality than GIF?",
+        a: "PNG supports millions of colours and smooth transparency, so anything you do next looks better; the conversion itself is lossless.",
+      },
+    ],
+  },
+  {
+    slug: "bmp-to-jpg",
+    from: "bmp",
+    to: "jpeg",
+    fromLabel: "BMP",
+    toLabel: "JPG",
+    title: "BMP to JPG Converter — Shrink Bitmap Files Free",
+    description:
+      "Convert huge BMP bitmaps to compact JPG files. Typically 90%+ smaller, batch conversion in your browser, no upload.",
+    heading: "Convert BMP to JPG",
+    intro:
+      "BMP stores every pixel uncompressed, so a single screenshot or scan can be tens of megabytes. JPG makes it small enough to email or upload, usually with no visible change.",
+    notes: [
+      "Size reductions of 90–98% are normal for photographic BMPs.",
+      "For screenshots with sharp text, use PNG instead — still much smaller than BMP and lossless.",
+      "Transparent BMPs are flattened onto the background colour you choose.",
+    ],
+    faqs: [
+      { q: "Why are BMP files so large?", a: "They are usually uncompressed: width × height × 3 or 4 bytes, with nothing saved." },
+      { q: "PNG or JPG for my BMP?", a: "JPG for photos, PNG for screenshots, diagrams and anything with text." },
+    ],
+  },
+  {
+    slug: "svg-to-jpg",
+    from: "svg",
+    to: "jpeg",
+    fromLabel: "SVG",
+    toLabel: "JPG",
+    title: "SVG to JPG Converter — Rasterise Vectors Free",
+    description:
+      "Convert SVG vector graphics to JPG at any size with a white or custom background. Runs in your browser, free and private.",
+    heading: "Convert SVG to JPG",
+    intro:
+      "Some places only take a JPG — document editors, social platforms, print portals. This renders your SVG at the size you choose and flattens it onto a background colour.",
+    notes: [
+      "JPG has no transparency; transparent areas become white unless you choose another background.",
+      "Set the size with Resize before converting — the vector is drawn fresh at that size, so it stays sharp.",
+      "For logos with transparency, use SVG to PNG instead.",
+    ],
+    faqs: [
+      { q: "Why is the background black or white?", a: "JPG cannot store transparency. Pick the background colour you want in the settings." },
+      { q: "What resolution will it be?", a: "The SVG's own size by default; set Resize to render it larger without blurring." },
+    ],
+  },
+  {
+    slug: "jpg-to-ico",
+    from: "jpeg",
+    to: "ico",
+    fromLabel: "JPG",
+    toLabel: "ICO",
+    title: "JPG to ICO Converter — Make an Icon File Free",
+    description:
+      "Convert a JPG to a Windows ICO or website favicon containing 16–256 px sizes. Free, in your browser, no upload.",
+    heading: "Convert JPG to ICO",
+    intro:
+      "Turn a photo or logo JPG into an .ico for a website favicon, a desktop shortcut or a Windows folder icon. The ICO contains several sizes so each place can use a sharp one.",
+    notes: [
+      "JPG has no transparency, so the icon will have a solid background. Remove the background first for a transparent icon.",
+      "Crop the image square first for the best result.",
+      "Simple, bold designs read best at 16 and 32 pixels.",
+    ],
+    faqs: [
+      { q: "How do I make the icon background transparent?", a: "Run the JPG through Remove background first, then convert the PNG to ICO." },
+      { q: "Which sizes are included?", a: "16, 32, 48, 64, 128 and 256 pixels, up to the size of your image." },
+    ],
+  },
+  {
+    slug: "png-to-tiff",
+    from: "png",
+    to: "tiff",
+    fromLabel: "PNG",
+    toLabel: "TIFF",
+    title: "PNG to TIFF Converter — Lossless, Free, In Browser",
+    description:
+      "Convert PNG to deflate-compressed TIFF for print and archiving, with transparency kept. Free, private, no upload or size limit.",
+    heading: "Convert PNG to TIFF",
+    intro:
+      "Print shops, publishing workflows and some archival systems ask for TIFF. ImgTo writes a lossless, deflate-compressed TIFF right in your browser — no file size limit and no upload.",
+    notes: [
+      "Both formats are lossless, so the pixels are identical.",
+      "Transparency is kept as an alpha channel, which Photoshop, GIMP and most RIPs read.",
+      "Compression uses deflate with a horizontal predictor, the most widely supported lossless TIFF compression.",
+    ],
+    faqs: [
+      { q: "Will the TIFF be bigger than the PNG?", a: "Usually slightly — both use deflate compression, but PNG's filtering is a little more efficient." },
+      { q: "Does it support CMYK?", a: "No, output is RGB(A). For CMYK, convert in your print software." },
+    ],
+  },
+  {
+    slug: "jpg-to-tiff",
+    from: "jpeg",
+    to: "tiff",
+    fromLabel: "JPG",
+    toLabel: "TIFF",
+    title: "JPG to TIFF Converter — Free, No Upload",
+    description:
+      "Convert JPG photos to TIFF for printing, publishing and archiving. Lossless deflate-compressed output, batch conversion in your browser.",
+    heading: "Convert JPG to TIFF",
+    intro:
+      "When a printer or publisher insists on TIFF, convert here: each JPG becomes a lossless TIFF, so nothing more is lost on the way to print.",
+    notes: [
+      "Converting cannot restore detail the JPG already discarded, but it stops further loss in later edits.",
+      "TIFF files are much larger than JPGs — that is expected for a lossless format.",
+      "Batch convert and download every TIFF in one ZIP.",
+    ],
+    faqs: [
+      { q: "Is TIFF better quality than JPG?", a: "TIFF is lossless, so it keeps exactly what is there. A TIFF made from a JPG is not sharper than that JPG, but it will not degrade when edited and re-saved." },
+      { q: "Is there a size limit?", a: "No. Everything runs in your browser, so the only limit is your device's memory." },
+    ],
+  },
+  {
+    slug: "tiff-to-png",
+    from: "tiff",
+    to: "png",
+    fromLabel: "TIFF",
+    toLabel: "PNG",
+    title: "TIFF to PNG Converter — Lossless, Free, Online",
+    description:
+      "Convert TIFF scans and images to lossless PNG that opens in every browser and app. Free, batch, no upload.",
+    heading: "Convert TIFF to PNG",
+    intro:
+      "Browsers cannot display TIFF at all and many apps struggle with it. PNG is lossless too, so converting keeps every pixel of a scan or graphic while making it viewable everywhere.",
+    notes: [
+      "Lossless to lossless: no quality is lost.",
+      "Multi-page TIFFs convert their first page.",
+      "Uncompressed TIFFs usually shrink substantially as PNG.",
+    ],
+    faqs: [
+      { q: "TIFF to PNG or TIFF to JPG?", a: "PNG for scans of text, diagrams and anything you will edit; JPG for photos you just want small." },
+      { q: "Can I open TIFF in Chrome?", a: "No browser displays TIFF natively — converting to PNG fixes that." },
     ],
   },
 ];

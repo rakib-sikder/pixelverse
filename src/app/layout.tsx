@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
@@ -9,7 +9,8 @@ import { SideRail } from "@/components/side-rail";
 import { ServiceWorkerCleanup } from "@/components/service-worker-cleanup";
 import { SiteHeader } from "@/components/site-header";
 import { RAIL_UNITS, SITEWIDE_AD_SRCS } from "@/lib/ads";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { ADSENSE_CLIENT, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { OG_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,39 +27,73 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   // Without this, every canonical and Open Graph URL is relative and search
-  // engines are left to infer the origin — which on a preview deploy means the
-  // preview.
+  // engines are left to infer the origin.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "PixelVerse — convert any image to any format",
-    // A conversion page names its own format pair, so the suffix is all the
-    // brand it needs.
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Convert between JPEG, PNG, WebP, AVIF, JPEG XL, GIF, BMP, TIFF, ICO, SVG and HEIC. Batch conversion, resizing and compression that runs in your browser — your files are never uploaded.",
+    "Free online image tools that run in your browser: convert JPG, PNG, WebP, AVIF, HEIC, TIFF and more, compress to any KB size, resize, remove backgrounds with AI, rotate, watermark. No upload, no sign-up.",
   applicationName: SITE_NAME,
   keywords: [
     "image converter",
-    "webp converter",
-    "avif converter",
-    "heic to jpeg",
+    "compress image",
+    "remove background",
+    "resize image",
+    "heic to jpg",
     "png to jpg",
-    "batch image converter",
+    "webp to jpg",
+    "compress image to 50kb",
+    "photo resizer 300x300",
+    "free online image tools",
   ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  category: "technology",
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "PixelVerse — convert any image to any format",
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
-      "Batch image conversion, resizing and compression that runs entirely in your browser.",
+      "Convert, compress, resize and remove backgrounds from images — free, private, entirely in your browser.",
+    url: "/",
     type: "website",
     siteName: SITE_NAME,
+    locale: "en_US",
+    images: [OG_IMAGE],
   },
-  // Search Console will not report which queries reach the site until it can
-  // confirm the site is yours. Paste the code from its HTML-tag method into
-  // GOOGLE_SITE_VERIFICATION and the meta tag it wants appears here.
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: "Free, private image tools that run in your browser.",
+    images: [OG_IMAGE.url],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  // Search Console verification via its HTML-tag method, if configured.
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
     : undefined,
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -67,6 +102,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* AdSense, as on the live site since October. In <head> because that is
+            where the site-verification crawler looks for it. */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <ServiceWorkerCleanup />
         {/* Skyscrapers in the wide-screen side gutters; hidden where there is no

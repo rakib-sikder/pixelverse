@@ -11,8 +11,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { encodableFormats, FORMATS, type FormatId } from "@/lib/formats";
 import type { ResizeSpec } from "@/lib/engine/types";
 import { useConverterStore } from "@/store/use-converter-store";
+import { EditFields, type EditFocus } from "@/components/edit-fields";
 
-export function SettingsPanel() {
+export function SettingsPanel({ focus }: { focus?: EditFocus } = {}) {
   const settings = useConverterStore((s) => s.settings);
   const setTarget = useConverterStore((s) => s.setTarget);
   const patchSettings = useConverterStore((s) => s.patchSettings);
@@ -96,6 +97,8 @@ export function SettingsPanel() {
       <ResizeField />
 
       <BackgroundField />
+
+      <EditFields focus={focus} />
 
       <Button variant="ghost" size="sm" onClick={resetOps} className="w-full">
         <RotateCcw className="size-3.5" />

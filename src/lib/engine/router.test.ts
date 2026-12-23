@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes, routeConversion, SERVER_MAX_BYTES, staysLocal } from "./router";
+import { formatBytes, routeConversion, staysLocal } from "./router";
 
 const MB = 1024 * 1024;
 
@@ -22,23 +22,11 @@ describe("routeConversion", () => {
     expect(staysLocal({ from: "heic", to: "jpeg", bytes: 3 * MB })).toBe(true);
   });
 
-  it("sends server-only encoders to the server when small enough", () => {
-    const route = routeConversion({ from: "png", to: "tiff", bytes: 2 * MB });
-    expect(route.engine).toBe("server");
-  });
-
-  it("accepts a file sitting exactly on the server limit", () => {
-    expect(routeConversion({ from: "png", to: "tiff", bytes: SERVER_MAX_BYTES }).engine).toBe(
-      "server",
-    );
-  });
-
-  it("blocks one byte over the server limit rather than letting the upload fail", () => {
-    const route = routeConversion({ from: "png", to: "tiff", bytes: SERVER_MAX_BYTES + 1 });
-    expect(route.engine).toBe("blocked");
-    if (route.engine !== "blocked") throw new Error("unreachable");
-    expect(route.reason).toContain("4 MB");
-    expect(route.suggestion).toContain("PNG");
+  it("keeps TIFF output in the browser at any size", () => {
+    // TIFF used to go to a size-capped server route; it now has a client writer.
+    expect(routeConversion({ from: "png", to: "tiff", bytes: 200 * MB })).toEqual({
+      engine: "client",
+    });
   });
 
   it("blocks formats we cannot write, and says what to use instead", () => {
