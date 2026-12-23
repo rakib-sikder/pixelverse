@@ -1,9 +1,10 @@
-# PixelVerse
+# ImgTo (repo: pixelverse)
 
-Convert, resize and compress images in the browser. Nothing is uploaded — the
-files never leave the machine they were opened on.
+Free image tools that run in the browser — convert, compress, resize, edit and
+remove backgrounds. Nothing is uploaded: the files never leave the machine they
+were opened on.
 
-**Live demo** — **[pixelverse-three.vercel.app](https://pixelverse-three.vercel.app)** · **[Source](https://github.com/rakib-sikder/pixelverse)**
+**Live** — **[imgto.online](https://imgto.online)** · **[Source](https://github.com/rakib-sikder/pixelverse)**
 
 ---
 
@@ -33,14 +34,12 @@ No account, no upload, no server bill that scales with usage.
 | GIF | ✅ | ✅ |
 | BMP | ✅ | ✅ |
 | ICO | ✅ | ✅ (multi-size favicons) |
-| TIFF | ✅ | ✅ (server) |
+| TIFF | ✅ | ✅ |
 | HEIC | ✅ | — |
 | SVG | ✅ (raster) | — |
 
-Everything except TIFF encoding runs client-side. TIFF has no maintained
-WebAssembly encoder, so it falls back to one narrow API route backed by `sharp`,
-capped below Vercel's ~4.5 MB body limit. That is the only path where bytes
-reach a server, and the UI says so before it happens.
+Everything runs client-side, TIFF included: `lib/engine/client/tiff.ts` writes
+deflate-compressed TIFFs with the horizontal predictor.
 
 ## Features
 
@@ -67,7 +66,6 @@ reach a server, and the UI says so before it happens.
     │                     decode.ts           ops.ts           encode.ts
     │                    (wasm codecs)     (resize/crop)     (wasm codecs)
     │
-    └── TIFF only ──▶ /api/convert (sharp, Node runtime)
 ```
 
 Design decisions worth calling out:
@@ -98,72 +96,75 @@ Open http://localhost:3000.
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
-npm test            # vitest — 145 tests
+npm test            # vitest
 npm run build       # production build
 ```
 
-## Ads, analytics and search
+## Pages and SEO
 
-Visitor counts come from Vercel Analytics — `<Analytics />` sits in the root
-layout, and daily, weekly and monthly numbers appear under the project's
-Analytics tab. Nothing to configure.
+Every page is statically exported and carries its own title, description,
+canonical, Open Graph/Twitter card (`public/og.png`) and JSON-LD
+(WebApplication, BreadcrumbList, HowTo, FAQPage; WebSite + Organization on the
+home page). The sitemap, robots.txt and web manifest are generated from the same
+lists the pages are, so they cannot drift.
 
-The Adsterra units are wired up, each rendering only when its variable is set:
+- `lib/conversions.ts` — format-pair pages (`/heic-to-jpg`, `/png-to-tiff`, …).
+- `lib/tools.ts` — task pages (`/compress-image-to-50kb`, `/photo-resizer-300x300`,
+  `/watermark-image`, …), each opening the converter with a preset. Entries
+  marked `custom` have their own route: `/remove-background`, `/image-to-base64`.
+- Hubs: `/tools`, `/image-converter`. Static: `/about`, `/privacy-policy`, `/terms`, `/contact`.
+
+`src/lib/pages.test.ts` fails the build on duplicate slugs/titles/descriptions,
+over-long titles, broken related links or a pairing the engine cannot do.
+Regenerate icons and the social card with `node scripts/generate-assets.mjs`.
+
+## Background removal
+
+`/remove-background` runs an image-segmentation model in a Web Worker with
+transformers.js (loaded from jsDelivr at runtime, not bundled). Default model:
+`onnx-community/ormbg-ONNX` (Apache-2.0, 44 MB, WASM). Where WebGPU exists an HD
+option uses `onnx-community/BiRefNet_lite-ONNX` (MIT, 115 MB), falling back to
+the standard model if it fails — BiRefNet exceeds the 4 GB WASM heap on CPU.
+Model files come from the Hugging Face CDN and are cached; images stay local.
+
+## Ads
+
+Google AdSense (`ca-pub-3572966239030187`, script in `<head>`, `public/ads.txt`)
+plus Adsterra units. The Adsterra loader URLs are build-time env vars, kept out
+of this public repo in `.env.production.local` (gitignored):
 
 ```bash
-# .env.local — gitignored. Set the same variables in the Vercel project.
-NEXT_PUBLIC_ADSTERRA_BANNER_WIDE=https://<publisher-domain>/22/<728x90-key>
-NEXT_PUBLIC_ADSTERRA_BANNER_NARROW=https://<publisher-domain>/22/<320x50-key>
-NEXT_PUBLIC_ADSTERRA_NATIVE=https://<publisher-domain>/21/<key>
-NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR=https://<publisher-domain>/1/<key>
-NEXT_PUBLIC_ADSTERRA_SKYSCRAPER=https://<publisher-domain>/22/<160x600-key>
-NEXT_PUBLIC_ADSTERRA_RAIL=https://<publisher-domain>/22/<160x300-key>
-NEXT_PUBLIC_ADSTERRA_RECTANGLE=https://<publisher-domain>/22/<300x250-key>
-NEXT_PUBLIC_ADSTERRA_BANNER_SMALL=https://<publisher-domain>/22/<468x60-key>
-NEXT_PUBLIC_ADSTERRA_INPAGE=https://<publisher-domain>/14/<key>
-NEXT_PUBLIC_ADSTERRA_POPUNDER=https://<publisher-domain>/4/<key>
-
-# Optional. NEXT_PUBLIC_SITE_URL overrides the origin used for canonical links
-# and the sitemap, which a custom domain needs; without it Vercel's production
-# URL is used. GOOGLE_SITE_VERIFICATION holds the code from Search Console's
-# HTML-tag method and renders the meta tag it looks for.
-NEXT_PUBLIC_SITE_URL=https://example.com
-GOOGLE_SITE_VERIFICATION=<code>
+NEXT_PUBLIC_ADSTERRA_BANNER_WIDE=…   # 728x90      NEXT_PUBLIC_ADSTERRA_BANNER_NARROW=…  # 320x50
+NEXT_PUBLIC_ADSTERRA_SKYSCRAPER=…    # 160x600     NEXT_PUBLIC_ADSTERRA_RAIL=…           # 160x300
+NEXT_PUBLIC_ADSTERRA_RECTANGLE=…     # 300x250     NEXT_PUBLIC_ADSTERRA_BANNER_SMALL=…   # 468x60
+NEXT_PUBLIC_ADSTERRA_NATIVE=…        NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR=…
+NEXT_PUBLIC_ADSTERRA_INPAGE=…        NEXT_PUBLIC_ADSTERRA_POPUNDER=…
+GOOGLE_SITE_VERIFICATION=<code>      # optional, Search Console HTML-tag method
 ```
 
-Each holds the loader URL from the dashboard snippet, not just the key. **The
-loader domain is per-publisher**, and the shared `highperformanceformat.com`
-address most guides print answers every request with an empty `200` — it fails
-silently, so copy the `src` from the dashboard rather than constructing it. The
-unit key is read off the end of the URL, which is also what `atOptions` and the
-native banner's container id need.
+Each value is the full loader URL from the Adsterra dashboard (the loader domain
+is per-publisher). Copy the file from the machine that last deployed, or read
+the URLs out of the live page source.
 
-Keys stay out of the repo because this one is public: a key pasted onto a spam
-site gets the publisher account banned, not the thief. Unset — the default
-locally — the page renders ad-free.
+## Deploying
 
-Each banner renders in its own iframe, so a page can carry more than one: the
-loader keys off a single global, and injecting two into the page itself would
-leave the second overwriting the first. The display banner picks one size per
-viewport (728x90 or 320x50 — Adsterra has no responsive unit), and the 160x600
-skyscraper fills the side gutters on wide screens. The social bar, the in-page push and the
-popunder attach to the whole page, so they live in the layout. The popunder is
-off unless its variable is set — it opens another site on any click, which on a
-tool reads as the page breaking, so it is the first one to clear if the bounce
-rate moves.
+imgto.online is the `pixelverse` Cloudflare Worker serving `out/` as static
+assets (`wrangler.jsonc`, custom domains imgto.online and www.imgto.online).
 
-Ads serve only on a domain Adsterra has approved, and the loader domains are
-widely blocked by adblockers and some ISPs, so an empty slot locally usually
-means the network, not the code.
+```bash
+npx wrangler login     # once
+npm run deploy         # build → refuse if the ad units are missing → wrangler deploy
+```
 
-Search traffic arrives on the conversion pages rather than the home page, since
-nobody searches for "image converter" — they search for the pair in front of
-them. `lib/conversions.ts` is the list, and each entry is one page at the root
-with its own copy, its own canonical and FAQ structured data, opening the
-converter already set to that target. Adding one is an entry in that array:
-the route, the sitemap and the footer links all read from it. Keep the copy
-genuinely different — a dozen near-identical pages rank worse than the one page
-they were split from.
+`scripts/check-ads-env.mjs` stops a deploy whose build has no ads in it.
+
+## Testing
+
+```bash
+npm run typecheck && npm run lint && npm test   # unit tests
+npm run build && npx wrangler dev --port 8787 --local
+npm run test:e2e                                 # Playwright: every page + every tool, outputs inspected with Pillow
+```
 
 ## A note on the build
 
@@ -178,20 +179,17 @@ builds in about 10 seconds. `next dev` still uses Turbopack and is unaffected.
 `npm run build:turbopack` is kept so this can be re-tested after a Next upgrade.
 Full reasoning is in the comment block in `next.config.ts`.
 
-## Not done yet
+## Roadmap
 
-- **SVG output** — needs a raster-to-vector pass (`imagetracer`); currently
-  SVG can be read but not written.
-- **PDF** — neither direction is wired up yet.
-
-Both are marked `TODO` in `lib/formats.ts` and hidden from the UI rather than
-shown as options that fail.
+- **SVG output** (raster-to-vector), **image ↔ PDF** (the sister site
+  pdfshrink.mooo.com covers JPG to PDF), visual crop, logo watermarks,
+  selective blur, AI upscaling, collage maker.
 
 ## Stack
 
 Next.js 16 · React 19 · TypeScript · Tailwind v4 · Base UI · Zustand · Comlink ·
 [jSquash](https://github.com/jamsinclair/jSquash) WASM codecs · libheif-js ·
-utif2 · gifenc · sharp (TIFF only) · Vitest
+utif2 · gifenc · Vitest · transformers.js (background removal) · Cloudflare Workers static assets
 
 ## Licence
 

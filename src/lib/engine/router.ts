@@ -1,27 +1,19 @@
 /**
- * Decides where a single conversion runs: in the browser or on the server.
+ * Decides whether a single conversion can run.
  *
- * The browser is the default and handles almost everything. The server exists
- * only for encoders we genuinely cannot run client-side (currently TIFF, via
- * sharp), and it is hard-capped by Vercel's ~4.5 MB serverless request body
- * limit — so a large file targeting a server-only format cannot be converted at
- * all, and we say so plainly rather than failing with a network error.
+ * Every encoder and decoder runs in the browser — since TIFF moved to a
+ * client-side writer there is no server leg at all, so the site deploys as
+ * static files and no image ever leaves the visitor's machine. What remains is
+ * refusing pairings the format table cannot do, with advice instead of a
+ * generic error.
  *
  * The rule set lives here, alone, so it can be unit-tested without a browser.
  */
 
 import { FORMATS, type FormatId } from "../formats";
 
-/**
- * Vercel rejects serverless request bodies over ~4.5 MB. We cap at 4 MB so
- * multipart framing and the JSON options blob cannot push a just-legal file
- * over the real limit.
- */
-export const SERVER_MAX_BYTES = 4 * 1024 * 1024;
-
 export type Route =
   | { engine: "client" }
-  | { engine: "server"; reason: string }
   | { engine: "blocked"; reason: string; suggestion: string | null };
 
 export interface RouteInput {
@@ -31,7 +23,7 @@ export interface RouteInput {
   bytes: number;
 }
 
-export function routeConversion({ from, to, bytes }: RouteInput): Route {
+export function routeConversion({ from, to }: RouteInput): Route {
   const source = FORMATS[from];
   const target = FORMATS[to];
 
@@ -51,27 +43,10 @@ export function routeConversion({ from, to, bytes }: RouteInput): Route {
     };
   }
 
-  if (target.encoder !== "server") {
-    return { engine: "client" };
-  }
-
-  if (bytes > SERVER_MAX_BYTES) {
-    return {
-      engine: "blocked",
-      reason:
-        `${target.label} output runs on the server, which accepts files up to ` +
-        `${formatBytes(SERVER_MAX_BYTES)}. This file is ${formatBytes(bytes)}.`,
-      suggestion: `Resize it first, or choose PNG — PNG is also lossless and converts in your browser at any size.`,
-    };
-  }
-
-  return {
-    engine: "server",
-    reason: `${target.label} encoding is not available in the browser.`,
-  };
+  return { engine: "client" };
 }
 
-/** True when nothing about this pairing forces an upload. */
+/** True when nothing about this pairing forces an upload — now always, when convertible. */
 export function staysLocal(input: RouteInput): boolean {
   return routeConversion(input).engine === "client";
 }

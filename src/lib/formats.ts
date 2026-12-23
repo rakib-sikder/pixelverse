@@ -40,7 +40,7 @@ export type EncoderKind =
   | "ico"
   | "svg"
   | "pdf"
-  | "server";
+  | "tiff";
 
 export interface QualityRange {
   min: number;
@@ -171,12 +171,12 @@ const FORMAT_LIST: FormatSpec[] = [
     mime: "image/tiff",
     extensions: ["tiff", "tif"],
     decoder: "tiff",
-    encoder: "server",
+    encoder: "tiff",
     alpha: true,
     animation: false,
     quality: null,
     lossless: true,
-    blurb: "Print and archival. Encoding runs on the server.",
+    blurb: "Print and archival. Lossless, deflate-compressed.",
   },
   {
     id: "ico",

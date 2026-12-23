@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Freelance planning notes — not part of the project
 /_freelance
+
+# wrangler local state
+.wrangler/

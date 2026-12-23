@@ -14,12 +14,17 @@ import { SettingsPanel } from "@/components/settings-panel";
 import { downloadZip } from "@/lib/download";
 import { formatBytes } from "@/lib/engine/router";
 import type { FormatId } from "@/lib/formats";
-import { useConverterStore } from "@/store/use-converter-store";
+import { useConverterStore, type SettingsPreset } from "@/store/use-converter-store";
+import type { EditFocus } from "@/components/edit-fields";
 
 type ConverterProps = {
   /** Preselects the output format, so a landing page opens on the conversion
       it is about rather than on the default. */
   target?: FormatId;
+  /** Settings a tool page opens with (target, size budget, resize, edits…). */
+  preset?: SettingsPreset;
+  /** Which edit section starts expanded. */
+  focus?: EditFocus;
   /**
    * Rendered once something has converted. Attention peaks between the
    * "it worked" line and the download button, and nothing else on the page
@@ -28,9 +33,9 @@ type ConverterProps = {
   afterResults?: ReactNode;
 };
 
-export function Converter({ target, afterResults }: ConverterProps = {}) {
+export function Converter({ target, preset, focus, afterResults }: ConverterProps = {}) {
   const items = useConverterStore((s) => s.items);
-  const setTarget = useConverterStore((s) => s.setTarget);
+  const applyPreset = useConverterStore((s) => s.applyPreset);
   const isConverting = useConverterStore((s) => s.isConverting);
   const addFiles = useConverterStore((s) => s.addFiles);
   const clearAll = useConverterStore((s) => s.clearAll);
@@ -39,9 +44,13 @@ export function Converter({ target, afterResults }: ConverterProps = {}) {
 
   const [isZipping, setIsZipping] = useState(false);
 
+  // Every page starts from its own preset — the store outlives client-side
+  // navigation, so without this a watermark set on one tool page would follow
+  // the visitor onto the next.
+  const presetKey = JSON.stringify(preset ?? (target ? { target } : {}));
   useEffect(() => {
-    if (target) setTarget(target);
-  }, [target, setTarget]);
+    applyPreset(JSON.parse(presetKey) as SettingsPreset);
+  }, [presetKey, applyPreset]);
 
   const onFiles = useCallback(
     (files: File[]) => {
@@ -77,7 +86,7 @@ export function Converter({ target, afterResults }: ConverterProps = {}) {
     try {
       await downloadZip(
         done.map((item) => ({ blob: item.result!.blob, filename: outputNameFor(item.id) })),
-        `pixelverse-${new Date().toISOString().slice(0, 10)}.zip`,
+        `imgto-${new Date().toISOString().slice(0, 10)}.zip`,
       );
     } catch {
       toast.error("The ZIP could not be built. Try saving the files individually.");
@@ -130,7 +139,7 @@ export function Converter({ target, afterResults }: ConverterProps = {}) {
       <div className="space-y-4 lg:sticky lg:top-6">
         <Card>
           <CardContent className="space-y-6">
-            <SettingsPanel />
+            <SettingsPanel focus={focus} />
 
             <Separator />
 

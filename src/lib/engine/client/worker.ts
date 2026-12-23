@@ -9,7 +9,7 @@
  */
 
 import * as Comlink from "comlink";
-import pako from "pako";
+import * as pako from "pako";
 import { FORMATS } from "../../formats";
 import { searchQualityForSize } from "../target-size";
 import type { WorkerJob, WorkerResult } from "../types";

@@ -1,0 +1,18 @@
+{
+  // imgto.online — a static export (`next build` → out/) served as Workers
+  // static assets. There is no Worker script; deploy with `npm run deploy`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pixelverse",
+  "compatibility_date": "2025-05-05",
+  "assets": {
+    "directory": "./out",
+    // `out/heic-to-jpg.html` is served at /heic-to-jpg, and unknown paths get
+    // the exported 404 page with a real 404 status.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "imgto.online", "custom_domain": true },
+    { "pattern": "www.imgto.online", "custom_domain": true }
+  ]
+}

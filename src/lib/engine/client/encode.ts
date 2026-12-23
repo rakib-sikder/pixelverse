@@ -53,6 +53,11 @@ export async function encodeImage(
     case "ico":
       return encodeIcoFrom(image);
 
+    case "tiff": {
+      const { encodeTiff } = await import("./tiff");
+      return encodeTiff(image);
+    }
+
     default:
       throw new Error(`${FORMATS[format].label} cannot be encoded in the browser.`);
   }

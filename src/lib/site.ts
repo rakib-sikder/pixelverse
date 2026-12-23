@@ -1,19 +1,32 @@
 /**
- * The canonical origin, used for canonical links, the sitemap and robots.txt.
+ * The canonical origin, used for canonical links, Open Graph URLs, structured
+ * data, the sitemap and robots.txt.
  *
- * Vercel sets `VERCEL_PROJECT_PRODUCTION_URL` to the production domain on every
- * deploy, including previews — which is what canonicals want, since a preview
- * should point search engines at production rather than at itself. Setting
- * `NEXT_PUBLIC_SITE_URL` overrides it, which is what a custom domain needs.
+ * The site is a static export served by the `pixelverse` Cloudflare Worker on
+ * imgto.online, so that is the default. `NEXT_PUBLIC_SITE_URL` overrides it
+ * (e.g. for a staging copy) — never let a preview canonicalise to itself.
  */
-const configured =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined);
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://imgto.online").replace(
+  /\/+$/,
+  "",
+);
 
-export const SITE_URL = (configured ?? "http://localhost:3000").replace(/\/+$/, "");
+export const SITE_NAME = "ImgTo";
 
-export const SITE_NAME = "PixelVerse";
+/** Used in the title tag of the home page and as the default OG title. */
+export const SITE_TAGLINE = "Free Online Image Converter, Compressor & Editor";
 
 export const REPO_URL = "https://github.com/rakib-sikder/pixelverse";
+
+/** The sister PDF site — linked from the footer and relevant tool pages. */
+export const PDF_SITE_URL = "https://pdfshrink.mooo.com";
+
+/**
+ * Google AdSense publisher id. Not a secret — it is printed in every page and
+ * in /ads.txt — so it lives here rather than in the environment.
+ */
+export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "ca-pub-3572966239030187";
+
+export function absoluteUrl(path: string): string {
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
