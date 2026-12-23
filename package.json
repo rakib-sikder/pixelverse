@@ -10,7 +10,7 @@
     "build:turbopack": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "deploy": "npm run build && node scripts/check-ads-env.mjs && wrangler deploy",
